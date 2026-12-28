@@ -98,7 +98,7 @@ type Issue struct {
 	OriginalAuthor    string
 	OriginalAuthorID  int64                  `xorm:"index"`
 	Title             string                 `xorm:"name"`
-	Content           string                 `xorm:"TEXT"`
+	Content           string                 `xorm:"LONGTEXT"`
 	RenderedContent   template.HTML          `xorm:"-"`
 	ContentVersion    int                    `xorm:"NOT NULL DEFAULT 0"`
 	Labels            []*Label               `xorm:"-"`
