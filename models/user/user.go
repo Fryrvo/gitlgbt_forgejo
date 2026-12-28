@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"runtime/trace"
 	"slices"
 	"strings"
 	"time"
@@ -36,7 +37,6 @@ import (
 	"forgejo.org/modules/timeutil"
 	"forgejo.org/modules/util"
 	"forgejo.org/modules/validation"
-	"forgejo.org/services/otel"
 	repo_locking "forgejo.org/services/repository/locking"
 
 	"golang.org/x/text/runes"
@@ -484,12 +484,8 @@ func RevokeUserSessions(ctx context.Context, u *User) error {
 
 // ValidatePassword checks if the given password matches the one belonging to the user.
 func (u *User) ValidatePassword(ctx context.Context, passwd string) bool {
-	ctx, span := otel.NewSpan(ctx, "Verify user password")
-	defer span.End()
-
-	span.AddAttributeString("user.password.hash_algorithm", u.PasswdHashAlgo)
-	valid := hash.Parse(u.PasswdHashAlgo).VerifyPassword(passwd, u.Passwd, u.Salt)
-	return valid
+	defer trace.StartRegion(ctx, "Validate user password").End()
+	return hash.Parse(u.PasswdHashAlgo).VerifyPassword(passwd, u.Passwd, u.Salt)
 }
 
 // IsPasswordSet checks if the password is set or left empty
