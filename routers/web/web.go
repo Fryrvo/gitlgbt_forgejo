@@ -1596,7 +1596,7 @@ func registerRoutes(m *web.Route) {
 		}
 
 		if setting.Badges.Enabled {
-			m.Group("/gitlgbt/badges", func() {
+			m.Group("/badges", func() {
 				m.Get("/workflows/{workflow_name}/badge.svg", badges.GetWorkflowBadge)
 				m.Group("/issues", func() {
 					m.Get(".svg", badges.GetTotalIssuesBadge)

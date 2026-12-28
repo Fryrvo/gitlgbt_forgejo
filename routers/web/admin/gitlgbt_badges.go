@@ -165,7 +165,7 @@ func EditBadgePost(ctx *context.Context) {
 	log.Trace("Badge updated by admin (%s): %s", ctx.Doer.Name, b.Slug)
 
 	ctx.Flash.Success(ctx.Tr("admin.badges.update_success"))
-	ctx.JSONRedirect(setting.AppSubURL + "/admin/gitlgbt/badges/slug/" + url.PathEscape(ctx.Params(":badge_slug")))
+	ctx.JSONRedirect(setting.AppSubURL + "/admin/gitlgbt/badges/slug/" + url.PathEscape(b.Slug))
 }
 
 // DeleteBadge response for deleting a badge
