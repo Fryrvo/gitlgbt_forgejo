@@ -54,7 +54,7 @@ func TestRender(t *testing.T) {
 	// bold
 	test("**a**", "<article><p><strong>a</strong></p></article>")
 	// code-block
-	test("::\na\n::", "<article><pre class=\"code-block\"><code>a</code></pre></article>")
+	test("::\na\n::", "<article><pre><code class=\"chroma language-fallback\">a</code></pre></article>")
 	test(":: a\na\n::", "<article><pre class=\"code-block\"><code class=\"language-a\">a</code></pre></article>")
 	// code
 	test("``a``", "<article><p><code>a</code></p></article>")

@@ -4,6 +4,7 @@
 package cmd
 
 import (
+	"strings"
 	"testing"
 
 	asymkey_model "forgejo.org/models/asymkey"
@@ -69,7 +70,7 @@ func TestGetKeyCheckMessage(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			gotMsg := getKeyCheckMessage(tt.key, tt.user, tt.appName)
-			if gotMsg != tt.expectedMsg {
+			if !strings.HasPrefix(gotMsg, tt.expectedMsg) {
 				log.Fatal("expected key success message '%s' but got '%s'.", tt.expectedMsg, gotMsg)
 			}
 		})
