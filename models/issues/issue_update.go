@@ -351,7 +351,8 @@ func NewIssueWithIndex(ctx context.Context, doer *user_model.User, opts NewIssue
 		if time.Since(doer.CreatedUnix.AsTime()) > time.Second*86400*180 {
 			factor += 3
 		}
-		if IssueThrottledContent(opts) || UserFirstIssueTime(ctx, doer).AsTime().Unix() < time.Now().Unix()-3600 {
+		firstIssue := UserFirstIssueTime(ctx, doer)
+		if IssueThrottledContent(opts) || firstIssue.IsZero() || int64(firstIssue) > time.Now().Unix()-3600 {
 			factor -= 2
 		}
 

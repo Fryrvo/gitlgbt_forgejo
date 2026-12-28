@@ -1071,7 +1071,7 @@ func CreateComment(ctx context.Context, opts *CreateCommentOptions) (_ *Comment,
 	// codeberg-specific
 	if opts.Type == CommentTypeComment && !opts.Repo.HasFlag(ctx, "disable-ratelimit") {
 		var factor int64 = 3
-		if time.Since(opts.Doer.CreatedUnix.AsTime()) < time.Hour*24*180 {
+		if time.Since(opts.Doer.CreatedUnix.AsTime()) > time.Hour*24*180 {
 			factor += 3
 		}
 		if CommentThrottledContent(opts) {
