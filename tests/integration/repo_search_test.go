@@ -64,13 +64,17 @@ func testSearchRepo(t *testing.T, indexer bool) {
 		code_indexer.UpdateRepoIndexer(repo)
 	}
 
+	resp := MakeRequest(t, NewRequest(t, "GET", "/user2/repo1/search?q=Description"), http.StatusSeeOther)
+	assert.Equal(t, "/user/login", resp.Header().Get("Location"))
+
+	session := loginUser(t, "user2")
 	testSearch(t, "/user2/repo1/search?q=Description&page=1", []string{"README.md"}, indexer)
 
 	req := NewRequest(t, "HEAD", "/user2/repo1/search/branch/"+repo.DefaultBranch)
 	if indexer {
-		MakeRequest(t, req, http.StatusNotFound)
+		session.MakeRequest(t, req, http.StatusNotFound)
 	} else {
-		MakeRequest(t, req, http.StatusOK)
+		session.MakeRequest(t, req, http.StatusOK)
 	}
 
 	defer test.MockVariableValue(&setting.Indexer.IncludePatterns, setting.IndexerGlobFromString("**.txt"))()
@@ -103,7 +107,7 @@ func testSearchRepo(t *testing.T, indexer bool) {
 func testEmptySearch(t *testing.T, indexer, withFuzzy bool) {
 	defer test.MockVariableValue(&setting.Indexer.RepoIndexerEnableFuzzy, withFuzzy)()
 	req := NewRequest(t, "GET", "/user2/glob/search")
-	resp := MakeRequest(t, req, http.StatusOK)
+	resp := loginUser(t, "user2").MakeRequest(t, req, http.StatusOK)
 
 	container := NewHTMLParser(t, resp.Body).
 		Find(".repository").
@@ -126,7 +130,7 @@ func testEmptySearch(t *testing.T, indexer, withFuzzy bool) {
 
 func testSearch(t *testing.T, rawURL string, expected []string, indexer bool) {
 	req := NewRequest(t, "GET", rawURL)
-	resp := MakeRequest(t, req, http.StatusOK)
+	resp := loginUser(t, "user2").MakeRequest(t, req, http.StatusOK)
 
 	doc := NewHTMLParser(t, resp.Body)
 	container := doc.Find(".repository").Find(".ui.container")
