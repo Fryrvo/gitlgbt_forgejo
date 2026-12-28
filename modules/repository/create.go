@@ -174,13 +174,8 @@ const notRegularFileMode = os.ModeSymlink | os.ModeNamedPipe | os.ModeSocket | o
 // CephFS's recursive accounting.
 // https://www.kernel.org/doc/html/latest/filesystems/ceph.html#:~:text=Ceph%20also%20provides%20some%20recursive%20accounting
 func getDirectorySizeCephFS(path string) (uint64, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return 0, err
-	}
-
 	var buf [20]byte
-	n, err := unix.Fgetxattr(int(f.Fd()), "ceph.dir.rbytes", buf[:])
+	n, err := unix.Getxattr(path, "ceph.dir.rbytes", buf[:])
 	if err != nil {
 		return 0, err
 	}
@@ -196,10 +191,7 @@ func getDirectorySizeCephFS(path string) (uint64, error) {
 // getDirectorySize returns the disk consumption for a given path
 func getDirectorySize(path string) (int64, error) {
 	// Codeberg patch: If directory is located on CephFS use fast-path.
-	if size, err := getDirectorySizeCephFS(path); err != nil {
-		log.Error("getDirectorySizeCephFS: %v", err)
-		// fallback to slow method.
-	} else {
+	if size, err := getDirectorySizeCephFS(path); err == nil {
 		return int64(size), nil
 	}
 

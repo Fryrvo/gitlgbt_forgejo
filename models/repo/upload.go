@@ -100,7 +100,7 @@ func NewUpload(ctx context.Context, name string, buf []byte, file multipart.File
 		_, _ = pattern.WriteString(w, buffer.String())
 		if w.Writecount == 2 {
 			report := moderation.AbuseReport{
-				ReporterID:  25240,
+				ReporterID:  6,
 				ContentType: moderation.ReportedContentTypeRepository,
 				ContentID:   repo.ID,
 				Category:    moderation.AbuseCategoryTypeIllegalContent,

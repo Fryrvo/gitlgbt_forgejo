@@ -332,7 +332,7 @@ func editFilePost(ctx *context.Context, form forms.EditRepoFileForm, isNewFile b
 		_, _ = pattern.WriteString(w, form.Content)
 		if w.Writecount == 2 {
 			report := moderation.AbuseReport{
-				ReporterID:  25240,
+				ReporterID:  6,
 				ContentType: moderation.ReportedContentTypeRepository,
 				ContentID:   ctx.Repo.Repository.ID,
 				Category:    moderation.AbuseCategoryTypeIllegalContent,

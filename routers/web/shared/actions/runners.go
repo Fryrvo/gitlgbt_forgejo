@@ -424,7 +424,7 @@ func RunnerEditPost(ctx *context.Context) {
 	}
 
 	runner.GenerateToken()
-	err = actions_model.UpdateRunner(ctx, runner, "name", "description", "token_hash", "token_salt")
+	err = actions_model.UpdateRunner(ctx, runner, "name", "description", "only_public", "token_hash", "token_salt")
 	if err != nil {
 		log.Warn("RunnerEditPost.UpdateRunner failed: %v, url: %s", err, ctx.Req.URL)
 		ctx.Flash.Warning(ctx.Tr("actions.runners.update_runner.failed"))

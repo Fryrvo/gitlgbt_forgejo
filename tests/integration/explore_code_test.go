@@ -17,9 +17,11 @@ func TestExploreCodeSearchIndexer(t *testing.T) {
 	defer tests.PrepareTestEnv(t)()
 	defer test.MockVariableValue(&setting.Indexer.RepoIndexerEnabled, true)()
 
+	session := loginUser(t, "user2")
+
 	t.Run("Exact", func(t *testing.T) {
 		req := NewRequest(t, "GET", "/explore/code?q=file&mode=exact")
-		resp := MakeRequest(t, req, http.StatusOK)
+		resp := session.MakeRequest(t, req, http.StatusOK)
 		doc := NewHTMLParser(t, resp.Body).Find(".explore")
 
 		active, ok := doc.Find("[data-test-tag=fuzzy-dropdown] .active input").Attr("value")
@@ -36,7 +38,7 @@ func TestExploreCodeSearchIndexer(t *testing.T) {
 		code_indexer.CodeSearchOptions = []string{"exact", "union", "fuzzy"} // usually set by Init
 
 		req := NewRequest(t, "GET", "/explore/code?q=file&mode=fuzzy")
-		resp := MakeRequest(t, req, http.StatusOK)
+		resp := session.MakeRequest(t, req, http.StatusOK)
 		doc := NewHTMLParser(t, resp.Body).Find(".explore")
 
 		active, ok := doc.Find("[data-test-tag=fuzzy-dropdown] .active input").Attr("value")
@@ -49,7 +51,7 @@ func TestExploreCodeSearchIndexer(t *testing.T) {
 		code_indexer.CodeSearchOptions = []string{"exact", "union"} // usually set by Init
 
 		req := NewRequest(t, "GET", "/explore/code?q=file&mode=fuzzy")
-		resp := MakeRequest(t, req, http.StatusOK)
+		resp := session.MakeRequest(t, req, http.StatusOK)
 		doc := NewHTMLParser(t, resp.Body).Find(".explore")
 
 		active, ok := doc.Find("[data-test-tag=fuzzy-dropdown] .active input").Attr("value")

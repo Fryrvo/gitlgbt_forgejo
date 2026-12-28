@@ -297,8 +297,8 @@ func TestIssueQueryStringWithFilters(t *testing.T) {
 	// insert only one single test user
 	require.NoError(t, user.CreateUser(t.Context(), &user.User{
 		ID:        2,
-		Name:      "test",
-		LowerName: "test",
+		Name:      "cath",
+		LowerName: "cath",
 		Email:     "test@localhost",
 	}))
 
@@ -334,13 +334,13 @@ func TestIssueQueryStringWithFilters(t *testing.T) {
 			},
 		},
 		{
-			Keyword: "assignee:test",
+			Keyword: "assignee:cath",
 			Opts: &SearchOptions{
 				AssigneeID: optional.Some(int64(2)),
 			},
 		},
 		{
-			Keyword: "assignee:test hi",
+			Keyword: "assignee:cath hi",
 			Opts: &SearchOptions{
 				AssigneeID: optional.Some(int64(2)),
 				Tokens: []Token{
@@ -353,19 +353,19 @@ func TestIssueQueryStringWithFilters(t *testing.T) {
 			},
 		},
 		{
-			Keyword: "mentions:test",
+			Keyword: "mentions:cath",
 			Opts: &SearchOptions{
 				MentionID: optional.Some(int64(2)),
 			},
 		},
 		{
-			Keyword: "review:test",
+			Keyword: "review:cath",
 			Opts: &SearchOptions{
 				ReviewedID: optional.Some(int64(2)),
 			},
 		},
 		{
-			Keyword: "author:test",
+			Keyword: "author:cath",
 			Opts: &SearchOptions{
 				PosterID: optional.Some(int64(2)),
 			},
@@ -383,7 +383,7 @@ func TestIssueQueryStringWithFilters(t *testing.T) {
 			},
 		},
 		{
-			Keyword: "test author:test mentions:test modified:<2025-08-28 sort:comments:desc",
+			Keyword: "test author:cath mentions:cath modified:<2025-08-28 sort:comments:desc",
 			Opts: &SearchOptions{
 				Tokens: []Token{
 					{

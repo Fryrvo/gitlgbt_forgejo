@@ -5,9 +5,8 @@ package process
 
 import (
 	"context"
+	"runtime/trace"
 	"time"
-
-	"forgejo.org/services/otel"
 )
 
 var (
@@ -26,7 +25,7 @@ type process struct {
 	Start       time.Time
 	Cancel      context.CancelFunc
 	Type        string
-	Span        otel.Span
+	TraceTrask  *trace.Task
 }
 
 // ToProcess converts a process to a externally usable Process

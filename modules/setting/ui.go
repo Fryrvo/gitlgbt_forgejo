@@ -61,7 +61,7 @@ var UI = struct {
 	Markless struct {
 		MaxFileSize int64
 		SafeMode    bool
-	} `init:"ui.markless"`
+	} `ini:"ui.markless"`
 
 	Admin struct {
 		UserPagingNum           int

@@ -661,7 +661,7 @@ func registerRoutes(m *web.Route) {
 		m.Get("/users", explore.Users)
 		m.Get("/users/sitemap-{idx}.xml", sitemapEnabled, explore.Users)
 		m.Get("/organizations", explore.Organizations)
-		m.Get("/code", func(ctx *context.Context) {
+		m.Get("/code", reqSignIn, func(ctx *context.Context) {
 			if unit.TypeCode.UnitGlobalDisabled() {
 				ctx.NotFound(unit.TypeCode.String(), nil)
 				return
@@ -1257,7 +1257,7 @@ func registerRoutes(m *web.Route) {
 		}, reqUnitAccess(unit.TypeProjects, perm.AccessModeRead, true), individualPermsChecker)
 
 		m.Group("", func() {
-			m.Get("/code", user.CodeSearch)
+			m.Get("/code", reqSignIn, user.CodeSearch)
 		}, reqUnitAccess(unit.TypeCode, perm.AccessModeRead, false), individualPermsChecker)
 	}, ignSignIn, context.UserAssignmentWeb(), context.OrgAssignment()) // for "/{username}/-" (packages, projects, code)
 
@@ -1596,7 +1596,7 @@ func registerRoutes(m *web.Route) {
 		}
 
 		if setting.Badges.Enabled {
-			m.Group("/gitlgbt/badges", func() {
+			m.Group("/badges", func() {
 				m.Get("/workflows/{workflow_name}/badge.svg", badges.GetWorkflowBadge)
 				m.Group("/issues", func() {
 					m.Get(".svg", badges.GetTotalIssuesBadge)
@@ -1862,7 +1862,7 @@ func registerRoutes(m *web.Route) {
 				m.Get("/branch/*", context.RepoRefByType(context.RepoRefBranch), repo.Search)
 				m.Get("/tag/*", context.RepoRefByType(context.RepoRefTag), repo.Search)
 			}
-		}, reqRepoCodeReader)
+		}, reqSignIn, reqRepoCodeReader)
 	}, ignSignIn, context.RepoAssignment, context.UnitTypes())
 
 	m.Group("/{username}", func() {

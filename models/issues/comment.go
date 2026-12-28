@@ -289,13 +289,13 @@ type Comment struct {
 	Line            int64 // - previous line / + proposed line
 	ExtraLinesCount int64 `xorm:"NOT NULL DEFAULT 0"` // number of additional lines after Line (0 = single line)
 	TreePath        string
-	Content         string        `xorm:"TEXT"`
+	Content         string        `xorm:"LONGTEXT"`
 	ContentVersion  int           `xorm:"NOT NULL DEFAULT 0"`
 	RenderedContent template.HTML `xorm:"-"`
 
 	// Path represents the 4 lines of code cemented by this comment
 	Patch       string `xorm:"-"`
-	PatchQuoted string `xorm:"TEXT patch"`
+	PatchQuoted string `xorm:"LONGTEXT patch"`
 
 	CreatedUnix timeutil.TimeStamp `xorm:"INDEX created"`
 	UpdatedUnix timeutil.TimeStamp `xorm:"INDEX updated"`
@@ -1071,7 +1071,7 @@ func CreateComment(ctx context.Context, opts *CreateCommentOptions) (_ *Comment,
 	// codeberg-specific
 	if opts.Type == CommentTypeComment && !opts.Repo.HasFlag(ctx, "disable-ratelimit") {
 		var factor int64 = 3
-		if time.Since(opts.Doer.CreatedUnix.AsTime()) < time.Hour*24*180 {
+		if time.Since(opts.Doer.CreatedUnix.AsTime()) > time.Hour*24*180 {
 			factor += 3
 		}
 		if CommentThrottledContent(opts) {

@@ -1284,6 +1284,9 @@ func NewIssuePost(ctx *context.Context) {
 		} else if repo_model.IsErrUserDoesNotHaveAccessToRepo(err) {
 			ctx.Error(http.StatusBadRequest, "UserDoesNotHaveAccessToRepo", err.Error())
 			return
+		} else if errors.Is(err, util.ErrRateLimit) {
+			ctx.JSONError(ctx.Tr("repo.rate_limited"))
+			return
 		}
 		ctx.ServerError("NewIssue", err)
 		return
@@ -3294,6 +3297,8 @@ func NewComment(ctx *context.Context) {
 	if err != nil {
 		if errors.Is(err, user_model.ErrBlockedByUser) {
 			ctx.JSONError(ctx.Tr("repo.comment.blocked_by_user"))
+		} else if errors.Is(err, util.ErrRateLimit) {
+			ctx.JSONError(ctx.Tr("repo.rate_limited"))
 		} else {
 			ctx.ServerError("CreateIssueComment", err)
 		}
