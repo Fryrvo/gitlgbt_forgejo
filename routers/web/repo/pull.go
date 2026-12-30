@@ -1703,8 +1703,6 @@ func CompareAndPullRequestPost(ctx *context.Context) {
 		switch {
 		case errors.Is(err, user_model.ErrBlockedByUser):
 			ctx.JSONError(ctx.Tr("repo.pulls.blocked_by_user"))
-		case errors.Is(err, util.ErrRateLimit):
-			ctx.JSONError(ctx.Tr("repo.rate_limited"))
 		case repo_model.IsErrUserDoesNotHaveAccessToRepo(err):
 			ctx.Error(http.StatusBadRequest, "UserDoesNotHaveAccessToRepo", err.Error())
 		case git.IsErrPushRejected(err):

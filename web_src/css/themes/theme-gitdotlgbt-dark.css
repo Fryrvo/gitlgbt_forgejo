@@ -3,7 +3,6 @@
 @import "../markup/dark.css";
 
 :root {
-  --steel-950: #121018;
   --steel-900: #1a1722;
   --steel-850: #1f1b29;
   --steel-800: #251f30;
@@ -28,9 +27,6 @@
   --color-primary-dark-2: #d6b9f9;
   --color-primary-dark-3: #e0cbfa;
   --color-primary-dark-4: #e3d0fb;
-  --color-primary-dark-5: #ecdffc;
-  --color-primary-dark-6: #efe4fd;
-  --color-primary-dark-7: #f7f1fe;
   --color-primary-light-1: #b88cf0;
   --color-primary-light-2: #a97ae6;
   --color-primary-light-3: #9a69d9;
@@ -119,7 +115,6 @@
   --color-olive-dark-1: #839311;
   --color-green-dark-1: #137337;
   --color-teal-dark-1: #0c857a;
-  --color-blue-dark-1: #1554e0;
   --color-violet-dark-1: #6a1feb;
   --color-purple-dark-1: #8519e7;
   --color-pink-dark-1: #c7216b;
@@ -132,7 +127,6 @@
   --color-olive-dark-2: #74820f;
   --color-green-dark-2: #0f6430;
   --color-teal-dark-2: #0a766d;
-  --color-blue-dark-2: #1245b8;
   --color-violet-dark-2: #5c14d8;
   --color-purple-dark-2: #7015c7;
   --color-pink-dark-2: #b11d5f;

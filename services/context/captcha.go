@@ -4,8 +4,8 @@
 package context
 
 import (
+	"fmt"
 	"sync"
-	"strings"
 
 	"forgejo.org/modules/base"
 	"forgejo.org/modules/cache"
@@ -50,24 +50,6 @@ func (c *imageCaptchaStore) Get(id string, clear bool) (digits []byte) {
 	return []byte(val)
 }
 
-// GetCaptchaService gets captcha service by service ID.
-func GetCaptchaService(ctx *Context) string {
-	switch setting.Service.CaptchaType {
-	case setting.ImageCaptcha:
-		return "image"
-	case setting.ReCaptcha:
-		return "recaptcha"
-	case setting.HCaptcha:
-		return "hcaptcha"
-	case setting.MCaptcha:
-		return "mcaptcha"
-	case setting.CfTurnstile:
-		return "cfturnstile"
-	default:
-		return "service"
-	}
-}
-
 // GetImageCaptcha returns image captcha ID.
 func GetImageCaptcha() string {
 	imageCaptchaOnce.Do(func() {
@@ -81,7 +63,6 @@ func SetCaptchaData(ctx *Context) {
 	if !setting.Service.EnableCaptcha {
 		return
 	}
-	ctx.Data["CaptchaServiceProvider"] = GetCaptchaService(ctx)
 	ctx.Data["EnableCaptcha"] = setting.Service.EnableCaptcha
 	ctx.Data["RecaptchaURL"] = setting.Service.RecaptchaURL
 	ctx.Data["Captcha"] = GetImageCaptcha()
@@ -91,14 +72,6 @@ func SetCaptchaData(ctx *Context) {
 	ctx.Data["McaptchaSitekey"] = setting.Service.McaptchaSitekey
 	ctx.Data["McaptchaURL"] = setting.Service.McaptchaURL
 	ctx.Data["CfTurnstileSitekey"] = setting.Service.CfTurnstileSitekey
-}
-
-func VerifyDummy(ctx *Context, response string, captchaID string) bool {
-	// accept dummy input in dev mode
-	if !setting.IsProd || strings.Contains(strings.ToLower(strings.TrimSpace(captchaID)), ctx.Data["CaptchaServiceProvider"].(string))  {
-		return true
-	}
-	return captcha.VerifyString(response, captchaID)
 }
 
 const (
@@ -119,19 +92,20 @@ func VerifyCaptcha(ctx *Context, tpl base.TplName, form any) {
 
 	var valid bool
 	var err error
-	switch ctx.Data["CaptchaServiceProvider"] {
-	case "image":
+	switch setting.Service.CaptchaType {
+	case setting.ImageCaptcha:
 		valid = captcha.VerifyString(ctx.Req.Form.Get(imgCaptchaIDField), ctx.Req.Form.Get(imgCaptchaResponseField))
-	case "recaptcha":
+	case setting.ReCaptcha:
 		valid, err = recaptcha.Verify(ctx, ctx.Req.Form.Get(gRecaptchaResponseField))
-	case "hcaptcha":
+	case setting.HCaptcha:
 		valid, err = hcaptcha.Verify(ctx, ctx.Req.Form.Get(hCaptchaResponseField))
-	case "mcaptcha":
+	case setting.MCaptcha:
 		valid, err = mcaptcha.Verify(ctx, ctx.Req.Form.Get(mCaptchaResponseField))
-	case "cfturnstile":
+	case setting.CfTurnstile:
 		valid, err = turnstile.Verify(ctx, ctx.Req.Form.Get(cfTurnstileResponseField))
 	default:
-		valid = VerifyDummy(ctx, ctx.Req.Form.Get(imgCaptchaIDField), ctx.Req.Form.Get(imgCaptchaResponseField))
+		ctx.ServerError("Unknown Captcha Type", fmt.Errorf("unknown Captcha Type: %s", setting.Service.CaptchaType))
+		return
 	}
 	if err != nil {
 		log.Debug("Captcha Verify failed: %v", err)

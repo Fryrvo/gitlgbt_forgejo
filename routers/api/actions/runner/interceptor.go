@@ -5,11 +5,12 @@ package runner
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"strings"
-	"time"
 
 	actions_model "forgejo.org/models/actions"
+	auth_model "forgejo.org/models/auth"
 	"forgejo.org/modules/log"
 	"forgejo.org/modules/timeutil"
 	"forgejo.org/modules/util"
@@ -39,30 +40,18 @@ var withRunner = connect.WithInterceptors(connect.UnaryInterceptorFunc(func(unar
 			}
 			return nil, connect.NewError(connect.CodeInternal, err)
 		}
-		if !runner.VerifyToken(token) {
+		if subtle.ConstantTimeCompare([]byte(runner.TokenHash), []byte(auth_model.HashToken(token, runner.TokenSalt))) != 1 {
 			return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("unregistered runner"))
 		}
 
-		now := timeutil.TimeStampNow()
-		cols := []string{}
-		if !runner.LastOnline.AsLocalTime().Truncate(time.Minute).Equal(now.AsLocalTime().Truncate(time.Minute)) {
-			runner.LastOnline = now
-			cols = append(cols, "last_online")
-		}
-		if runner.TokenSalt != "" {
-			runner.UpdateSecret(token)
-			cols = append(cols, "token_hash", "token_salt")
-		}
+		cols := []string{"last_online"}
+		runner.LastOnline = timeutil.TimeStampNow()
 		if methodName == "UpdateTask" || methodName == "UpdateLog" {
-			if !runner.LastActive.AsLocalTime().Truncate(time.Minute).Equal(now.AsLocalTime().Truncate(time.Minute)) {
-				runner.LastActive = now
-				cols = append(cols, "last_active")
-			}
+			runner.LastActive = timeutil.TimeStampNow()
+			cols = append(cols, "last_active")
 		}
-		if len(cols) > 0 {
-			if err := actions_model.UpdateRunner(ctx, runner, cols...); err != nil {
-				log.Error("can't update runner status: %v", err)
-			}
+		if err := actions_model.UpdateRunner(ctx, runner, cols...); err != nil {
+			log.Error("can't update runner status: %v", err)
 		}
 
 		ctx = context.WithValue(ctx, runnerCtxKey{}, runner)

@@ -15,7 +15,6 @@ import (
 	user_model "forgejo.org/models/user"
 	"forgejo.org/modules/optional"
 	api "forgejo.org/modules/structs"
-	"forgejo.org/modules/util"
 	"forgejo.org/modules/web"
 	"forgejo.org/routers/api/v1/utils"
 	"forgejo.org/services/context"
@@ -408,8 +407,6 @@ func CreateIssueComment(ctx *context.APIContext) {
 	if err != nil {
 		if errors.Is(err, user_model.ErrBlockedByUser) {
 			ctx.Error(http.StatusForbidden, "CreateIssueComment", err)
-		} else if errors.Is(err, util.ErrRateLimit) {
-			ctx.Error(http.StatusTooManyRequests, "RateLimited", err)
 		} else {
 			ctx.Error(http.StatusInternalServerError, "CreateIssueComment", err)
 		}

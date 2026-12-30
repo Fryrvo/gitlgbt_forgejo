@@ -62,7 +62,6 @@ import (
 	repo_service "forgejo.org/services/repository"
 
 	"code.forgejo.org/go-chi/binding"
-	"xorm.io/builder"
 )
 
 const (
@@ -1267,9 +1266,6 @@ func NewIssuePost(ctx *context.Context) {
 			return
 		} else if repo_model.IsErrUserDoesNotHaveAccessToRepo(err) {
 			ctx.Error(http.StatusBadRequest, "UserDoesNotHaveAccessToRepo", err.Error())
-			return
-		} else if errors.Is(err, util.ErrRateLimit) {
-			ctx.JSONError(ctx.Tr("repo.rate_limited"))
 			return
 		}
 		ctx.ServerError("NewIssue", err)
@@ -2663,7 +2659,6 @@ func SearchIssues(ctx *context.Context) {
 
 	var (
 		repoIDs   []int64
-		repoCond  builder.Cond
 		allPublic bool
 	)
 	{
@@ -2720,7 +2715,6 @@ func SearchIssues(ctx *context.Context) {
 			allPublic = true
 			opts.AllPublic = false // set it false to avoid returning too many repos, we could filter by indexer
 		}
-		repoCond = builder.In("repo_id", builder.Select("id").From("repository").Where(repo_model.SearchRepositoryCondition(opts)))
 		repoIDs, _, err = repo_model.SearchRepositoryIDs(ctx, opts)
 		if err != nil {
 			log.Error("SearchRepositoryIDs: %v", err)
@@ -2795,7 +2789,6 @@ func SearchIssues(ctx *context.Context) {
 			Page:     ctx.FormInt("page"),
 			PageSize: limit,
 		},
-		RepoCond:            optional.Some(repoCond),
 		RepoIDs:             repoIDs,
 		AllPublic:           allPublic,
 		IsPull:              isPull,
@@ -3184,8 +3177,6 @@ func NewComment(ctx *context.Context) {
 		if err != nil {
 			if errors.Is(err, user_model.ErrBlockedByUser) {
 				ctx.JSONError(ctx.Tr("repo.comment.blocked_by_user"))
-			} else if errors.Is(err, util.ErrRateLimit) {
-				ctx.JSONError(ctx.Tr("repo.rate_limited"))
 			} else {
 				ctx.ServerError("CreateIssueComment", err)
 			}

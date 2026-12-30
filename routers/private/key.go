@@ -53,13 +53,9 @@ func AuthorizedPublicKeyByFingerprint(ctx *context.PrivateContext) {
 		Fingerprint: ctx.FormString("content"),
 	}.ToConds())
 	if err != nil {
-		if asymkey_model.IsErrKeyNotExist(err) {
-			ctx.PlainText(http.StatusOK, "")
-		} else {
-			ctx.JSON(http.StatusInternalServerError, private.Response{
-				Err: err.Error(),
-			})
-		}
+		ctx.JSON(http.StatusInternalServerError, private.Response{
+			Err: err.Error(),
+		})
 		return
 	}
 	if !exists {

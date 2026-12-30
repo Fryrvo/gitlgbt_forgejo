@@ -24,13 +24,11 @@ import (
 	"forgejo.org/modules/setting"
 	api "forgejo.org/modules/structs"
 	"forgejo.org/modules/timeutil"
-	"forgejo.org/modules/util"
 	"forgejo.org/modules/web"
 	"forgejo.org/routers/api/v1/utils"
 	"forgejo.org/services/context"
 	"forgejo.org/services/convert"
 	issue_service "forgejo.org/services/issue"
-	"xorm.io/builder"
 )
 
 // SearchIssues searches for issues across the repositories that the user has access to
@@ -155,7 +153,6 @@ func SearchIssues(ctx *context.APIContext) {
 
 	var (
 		repoIDs   []int64
-		repoCond  builder.Cond
 		allPublic bool
 	)
 	{
@@ -212,7 +209,6 @@ func SearchIssues(ctx *context.APIContext) {
 			allPublic = true
 			opts.AllPublic = false // set it false to avoid returning too many repos, we could filter by indexer
 		}
-		repoCond = builder.In("repo_id", builder.Select("id").From("repository").Where(repo_model.SearchRepositoryCondition(opts)))
 		repoIDs, _, err = repo_model.SearchRepositoryIDs(ctx, opts)
 		if err != nil {
 			ctx.Error(http.StatusInternalServerError, "SearchRepositoryIDs", err)
@@ -282,7 +278,6 @@ func SearchIssues(ctx *context.APIContext) {
 			Page:     ctx.FormInt("page"),
 		},
 		RepoIDs:             repoIDs,
-		RepoCond:            optional.Some(repoCond),
 		AllPublic:           allPublic,
 		IsPull:              isPull,
 		IsClosed:            isClosed,
@@ -763,9 +758,6 @@ func CreateIssue(ctx *context.APIContext) {
 			return
 		} else if repo_model.IsErrUserDoesNotHaveAccessToRepo(err) {
 			ctx.Error(http.StatusBadRequest, "UserDoesNotHaveAccessToRepo", err)
-			return
-		} else if errors.Is(err, util.ErrRateLimit) {
-			ctx.Error(http.StatusTooManyRequests, "RateLimited", err)
 			return
 		}
 		ctx.Error(http.StatusInternalServerError, "NewIssue", err)

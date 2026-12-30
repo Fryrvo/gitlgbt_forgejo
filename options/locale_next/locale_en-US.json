@@ -291,7 +291,6 @@
 	"repo.settings.units.more_units_disable_hint": "The \"Enable more\" hint can be disabled in <a href=\"%s\">User settings > Appearance</a>.",
 	"repo.settings.collaboration.change_access": "Change access mode",
 	"repo.settings.collaboration.none": " There are no collaborators yet.",
-	"repo.rate_limited": "You are doing this too often. Please wait a while and try again.",
 	"repo.switcher.label": "Switch repository",
 	"repo.switcher.search_placeholder": "Find a repository…",
 	"repo.switcher.no_results": "No repositories found",
