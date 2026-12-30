@@ -170,7 +170,7 @@ func TestActionTask_GetAvailableJobsForRunner(t *testing.T) {
 		jobs, err = GetAvailableJobsForRunner(e, runner)
 		require.NoError(t, err)
 
-		assert.Len(t, jobs, 0)
+		assert.Empty(t, jobs)
 	})
 }
 

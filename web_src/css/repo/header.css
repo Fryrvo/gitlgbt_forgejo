@@ -78,7 +78,7 @@
 .js-repo-switcher {
   display: inline-flex;
   align-items: center;
-  margin-left: 0.25rem;
+  margin-inline-start: 0.25rem;
 }
 
 .repo-switcher-button {

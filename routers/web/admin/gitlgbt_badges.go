@@ -256,10 +256,9 @@ func DeleteBadgeUser(ctx *context.Context) {
 			ctx.Flash.Error(ctx.Tr("form.user_not_exist"))
 			ctx.JSONRedirect(badgeUsersURL)
 			return
-		} else {
-			ctx.ServerError("GetUserByID", err)
-			return
 		}
+		ctx.ServerError("GetUserByID", err)
+		return
 	}
 	if err := user_model.RemoveUserBadge(ctx, user, &user_model.Badge{Slug: ctx.Params(":badge_slug")}); err == nil {
 		ctx.Flash.Success(ctx.Tr("admin.badges.user_remove_success"))

@@ -350,7 +350,7 @@ i.grey.icon.icon.icon.icon {
 #review-box .review-comments-counter {
   background-color: var(--color-shadow) !important;
   color: var(--color-white) !important;
-  margin-left: 0.5em;
+  margin-inline-start: 0.5em;
 }
 
 .ui.basic.labels .primary.label,
@@ -469,5 +469,5 @@ svg.attention-caution {
 }
 
 .branch-tag-item.active {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }

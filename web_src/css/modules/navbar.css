@@ -9,7 +9,7 @@
 }
 
 #navbar:has(+ .page-content > .secondary-nav) {
-  border-bottom-width: 0px;
+  border-bottom-width: 0;
 }
 
 #navbar .navbar-left,
