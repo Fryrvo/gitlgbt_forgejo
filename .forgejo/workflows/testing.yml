@@ -1,0 +1,204 @@
+name: testing
+enable-email-notifications: true
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# for debugging purposes, uncomment to only run a subset of the tests
+#env:
+#  INTEGRATION_TESTS_ENV: COVERAGE_TEST_ARGS=-run=TestAPIListRepoComments
+#  UNIT_TESTS_ENV: COVERAGE_TEST_PACKAGES=forgejo.org/modules/actions
+#  E2E_TESTS_ENV: COVERAGE_E2E_RUN="-test.run TestE2e/user-events"
+
+jobs:
+  backend-checks:
+    runs-on: ubuntu-latest
+    container:
+      image: 'data.forgejo.org/oci/node:24-trixie'
+      # options: --tmpfs /tmp:exec,noatime # Too much memory usage
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.forgejo/workflows-composite/setup-env
+      # DO NOT add checks here, but rather in the makefile
+      - run: su forgejo -c './tools/cimake.sh pr-go'
+  frontend-checks:
+    runs-on: ubuntu-latest
+    container:
+      image: 'data.forgejo.org/oci/node:24-trixie'
+      # options: --tmpfs /tmp:exec,noatime # Too much memory usage
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: https://data.forgejo.org/actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - run: make deps-frontend
+      - run: make lint-frontend
+      - run: make checks-frontend
+      - name: make test-frontend-coverage
+        run: |
+          # Usage of `dayjs` can be impacted by local system timezone and can be sensitive to DST differences; since
+          # frontend tests are very short they're run twice with varying DST rules to reduce regression risk.
+          TZ=Europe/Berlin make test-frontend-coverage
+          TZ=America/Edmonton make test-frontend-coverage
+      - run: make frontend
+      - name: Install zstd for cache saving
+        # works around https://github.com/actions/cache/issues/1169, because the
+        # consuming job has zstd and doesn't restore the cache otherwise
+        run: |
+          apt-get update -qq
+          apt-get -q install -qq -y zstd
+      - name: 'Cache frontend build for playwright testing'
+        uses: https://data.forgejo.org/actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{forgejo.workspace}}/public/assets
+          key: frontend-build-${{ forgejo.sha }}
+  test-unit:
+    runs-on: ubuntu-latest
+    needs: [backend-checks, frontend-checks]
+    container:
+      image: 'data.forgejo.org/oci/ci:4'
+      init: true # prevent defunct processes from git `maintenance.autoDetach`
+      # options: --tmpfs /tmp:exec,noatime # Too much memory usage
+    services:
+      elasticsearch:
+        image: data.forgejo.org/oci/bitnami/elasticsearch:7
+        options: --tmpfs /bitnami/elasticsearch/data
+        env:
+          discovery.type: single-node
+          ES_JAVA_OPTS: '-Xms512m -Xmx512m'
+      minio:
+        image: data.forgejo.org/oci/bitnami/minio:2024.8.17
+        options: >-
+          --hostname gitea.minio --tmpfs /bitnami/minio/data:noatime
+        env:
+          MINIO_DOMAIN: minio
+          MINIO_ROOT_USER: 123456
+          MINIO_ROOT_PASSWORD: 12345678
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.forgejo/workflows-composite/setup-env
+      - run: |
+          su forgejo -c '${{ env.UNIT_TESTS_ENV }} make COVERAGE_TEST_ARGS=-race coverage-run'
+          su forgejo -c 'make test-check'
+        timeout-minutes: 120
+        env:
+          RACE_ENABLED: 'true'
+          TAGS: bindata
+          TEST_ELASTICSEARCH_URL: http://elasticsearch:9200
+          TEST_MINIO_ENDPOINT: minio:9000
+
+  test-e2e:
+    runs-on: ubuntu-latest
+    needs: [backend-checks, frontend-checks]
+    container:
+      image: 'data.forgejo.org/oci/ci:4'
+      init: true # prevent defunct processes from git `maintenance.autoDetach`
+      # options: --tmpfs /tmp:exec,noatime # Too much memory usage
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 20
+      - uses: ./.forgejo/workflows-composite/setup-env
+      - name: 'Restore frontend build'
+        uses: https://data.forgejo.org/actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-frontend
+        with:
+          path: ${{forgejo.workspace}}/public/assets
+          key: frontend-build-${{ forgejo.sha }}
+      - name: 'Build frontend (if not cached)'
+        if: steps.cache-frontend.outputs.cache-hit != 'true'
+        run: |
+          su forgejo -c 'make deps-frontend frontend'
+      - name: Decide to run all tests
+        id: run-all
+        if: forgejo.event_name == 'push' || contains(forgejo.event.pull_request.labels.*.name, 'run-all-playwright-tests') || contains(forgejo.event.pull_request.title, 'playwright')
+        run: |
+          echo "all=1" >> "$FORGEJO_OUTPUT"
+      - name: Get changed files
+        if: forgejo.event_name == 'pull_request'
+        id: changed-files
+        uses: https://data.forgejo.org/tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          separator: '\n'
+      - uses: https://data.forgejo.org/actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: playwright-${{ hashFiles('package-lock.json') }}
+          path: |
+            /home/forgejo/.cache/ms-playwright
+      - run: |
+          su forgejo -c 'make generate'
+          su forgejo -c '${{ env.E2E_TESTS_ENV }} make coverage-run-e2e'
+        timeout-minutes: 120
+        env:
+          USE_REPO_TEST_DIR: 1
+          CHANGED_FILES: ${{steps.changed-files.outputs.all_changed_files}}
+          RUN_ALL: ${{steps.run-all.outputs.all}}
+      - name: Upload test artifacts on failure
+        if: failure()
+        # upload-artifact must not be updated to a commit that doesn't have Forgejo's hack (for lack of GHES support in
+        # the action), https://code.forgejo.org/forgejo/upload-artifact/src/commit/cb8afe72b42edc798abfb8fcb556cf660d894245 or a
+        # later revision with this commit's specific patch.
+        uses: https://data.forgejo.org/forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245
+        with:
+          name: test-artifacts.zip
+          path: tests/e2e/test-artifacts/
+          retention-days: 3
+
+  test-mysql:
+    runs-on: ubuntu-latest
+    needs: [backend-checks, frontend-checks]
+    container:
+      image: 'data.forgejo.org/oci/node:24-trixie'
+      init: true # prevent defunct processes from git `maintenance.autoDetach`
+      # options: --tmpfs /tmp:exec,noatime # Too much memory usage
+    services:
+      mysql:
+        image: 'data.forgejo.org/oci/bitnami/mysql:8.4'
+        env:
+          ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: testgitea
+          #
+          # See also https://codeberg.org/forgejo/forgejo/issues/976
+          #
+          MYSQL_EXTRA_FLAGS: --innodb-adaptive-flushing=OFF --innodb-buffer-pool-size=4G --innodb-log-buffer-size=128M --innodb-flush-log-at-trx-commit=0 --innodb-flush-log-at-timeout=30 --innodb-flush-method=nosync --innodb-fsync-threshold=1000000000 --disable-log-bin
+        options: --tmpfs /bitnami/mysql/data:noatime
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.forgejo/workflows-composite/setup-env
+      - name: install dependencies
+        run: apt-get update -qq && apt-get -q install -qq -y git-lfs
+        env:
+          DEBIAN_FRONTEND: noninteractive
+      - run: |
+          su forgejo -c 'make test-mysql-migration test-mysql'
+        timeout-minutes: 120
+        env:
+          USE_REPO_TEST_DIR: 1
+
+  test-sqlite:
+    runs-on: ubuntu-latest
+    needs: [backend-checks, frontend-checks]
+    container:
+      image: 'data.forgejo.org/oci/ci:4'
+      init: true # prevent defunct processes from git `maintenance.autoDetach`
+      # options: --tmpfs /tmp:exec,noatime # Too much memory usage
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.forgejo/workflows-composite/setup-env
+      - name: install dependencies
+        run: apt-get update -qq && apt-get -q install -qq -y git-lfs
+        env:
+          DEBIAN_FRONTEND: noninteractive
+      - run: |
+          su forgejo -c 'make test-sqlite-migration'
+          su forgejo -c '${{ env.INTEGRATION_TESTS_ENV }} make coverage-run-sqlite'
+        timeout-minutes: 120
+        env:
+          TAGS: sqlite sqlite_unlock_notify
+          TEST_TAGS: sqlite sqlite_unlock_notify
+          USE_REPO_TEST_DIR: 1
