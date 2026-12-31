@@ -156,7 +156,10 @@
 
 			<div class="dialog-dropdown">
 				<button class="opener" command="toggle-popover" commandfor="nav-user-full-dropdown" data-tooltip-content="{{ctx.Locale.Tr "user_profile_and_more"}}">
-					{{ctx.AvatarUtils.Avatar .SignedUser 24}}
+					<span class="navbar-avatar">
+						{{ctx.AvatarUtils.Avatar .SignedUser 24 "tw-mr-2"}}
+						{{if .IsAdmin}}{{svg "octicon-shield-check" 16 "navbar-admin-badge"}}{{end}}
+					</span>
 					<span class="only-mobile tw-ml-2">{{.SignedUser.Name}}</span>
 					{{svg "octicon-triangle-down" 16 "not-mobile"}}
 				</button>

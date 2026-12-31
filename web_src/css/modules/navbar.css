@@ -129,7 +129,8 @@
   min-height: 38px;
 }
 
-#navbar a.item .notification_count {
+#navbar a.item .notification_count,
+#navbar .opener .navbar-admin-badge {
   color: var(--color-nav-bg);
   padding: 0 3.75px;
   font-size: 12px;
@@ -138,12 +139,14 @@
 }
 
 #navbar a.item:hover .notification_count,
-#navbar a.item:hover .header-stopwatch-dot {
+#navbar a.item:hover .header-stopwatch-dot,
+#navbar .dialog-dropdown:has(dialog:popover-open) .navbar-admin-badge {
   border-color: var(--color-nav-hover-bg);
 }
 
 #navbar a.item .notification_count,
-#navbar a.item .header-stopwatch-dot {
+#navbar a.item .header-stopwatch-dot,
+#navbar .opener .navbar-admin-badge {
   background: var(--color-primary);
   border: 2px solid var(--color-nav-bg);
   position: absolute;
@@ -156,6 +159,20 @@
   align-items: center;
   justify-content: center;
   z-index: 1; /* prevent menu button background from overlaying icon */
+  overflow: visible;
+}
+
+.navbar-avatar {
+  position: relative;
+  display: inline-flex;
+}
+
+#navbar .opener .navbar-admin-badge {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% - 29px);
+  inset-inline-start: calc(100% - 18px);
+  padding: 1.5px;
 }
 
 .secondary-nav {
