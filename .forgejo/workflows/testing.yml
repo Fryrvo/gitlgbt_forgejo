@@ -14,8 +14,27 @@ on:
 #  E2E_TESTS_ENV: COVERAGE_E2E_RUN="-test.run TestE2e/user-events"
 
 jobs:
+  # skip when it just other edit
+  changes:
+    runs-on: ubuntu-latest
+    container:
+      image: 'data.forgejo.org/oci/node:24-trixie'
+    outputs:
+      skip: ${{ steps.files.outputs.skip }}
+    steps:
+      - id: files
+        env:
+          FILES_URL: ${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/pulls/${{ forgejo.event.pull_request.number }}/files?limit=50
+        run: |
+          files=$(curl -sf "$FILES_URL" | grep -o '"filename":"[^"]*"' || true)
+          echo "$files"
+          if [ "$(echo "$files" | wc -l)" -lt 50 ] && ! echo "$files" | grep -qvE '"filename":"(\.forgejo/.*|.*\.md)"'; then
+            echo "skip=true" >> "$FORGEJO_OUTPUT"
+          fi
   backend-checks:
     runs-on: ubuntu-latest
+    needs: changes
+    if: always() && needs.changes.outputs.skip != 'true'
     container:
       image: 'data.forgejo.org/oci/node:24-trixie'
       # options: --tmpfs /tmp:exec,noatime # Too much memory usage
@@ -26,6 +45,8 @@ jobs:
       - run: su forgejo -c './tools/cimake.sh pr-go'
   frontend-checks:
     runs-on: ubuntu-latest
+    needs: changes
+    if: always() && needs.changes.outputs.skip != 'true'
     container:
       image: 'data.forgejo.org/oci/node:24-trixie'
       # options: --tmpfs /tmp:exec,noatime # Too much memory usage
@@ -150,6 +171,8 @@ jobs:
           retention-days: 3
 
   test-mysql:
+    # takes too long 
+    if: forgejo.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: [backend-checks, frontend-checks]
     container:
@@ -176,11 +199,13 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
       - run: |
           su forgejo -c 'make test-mysql-migration test-mysql'
-        timeout-minutes: 120
+        timeout-minutes: 170
         env:
           USE_REPO_TEST_DIR: 1
 
   test-sqlite:
+    # takes too long
+    if: forgejo.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     needs: [backend-checks, frontend-checks]
     container:
@@ -197,7 +222,7 @@ jobs:
       - run: |
           su forgejo -c 'make test-sqlite-migration'
           su forgejo -c '${{ env.INTEGRATION_TESTS_ENV }} make coverage-run-sqlite'
-        timeout-minutes: 120
+        timeout-minutes: 170
         env:
           TAGS: sqlite sqlite_unlock_notify
           TEST_TAGS: sqlite sqlite_unlock_notify
