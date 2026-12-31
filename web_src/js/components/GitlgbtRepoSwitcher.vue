@@ -3,12 +3,12 @@ import {nextTick} from 'vue';
 import {SvgIcon} from '../svg.ts';
 import {showErrorToast} from '../modules/toast.ts';
 import {GET} from '../modules/fetch.ts';
-import {filterRepos} from '../features/repo-switcher.ts';
+import {filterRepos} from '../gitlgbt/repo-switcher.ts';
 
 export default {
   components: {SvgIcon},
 
-  // data() is provided by the init code in features/repo-switcher.ts
+  // data() is provided by the init code in gitlgbt/repo-switcher.ts
 
   computed: {
     filteredItems() {

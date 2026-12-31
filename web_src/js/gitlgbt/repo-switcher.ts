@@ -29,7 +29,7 @@ export async function initRepoSwitcher() {
   const dataList = (window.config?.pageData?.repoSwitcherDataList ?? []) as RepoSwitcherData[];
   const els = document.querySelectorAll('.js-repo-switcher');
   for (const [elIndex, elRoot] of els.entries()) {
-    const {default: RepoSwitcher} = await import(/* webpackChunkName: "repo-switcher" */ '../components/RepoSwitcher.vue');
+    const {default: RepoSwitcher} = await import(/* webpackChunkName: "repo-switcher" */ '../components/GitlgbtRepoSwitcher.vue');
     createApp({
       ...RepoSwitcher,
       data() {
