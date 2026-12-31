@@ -7,7 +7,9 @@ import (
 	"bytes"
 	stdCtx "context"
 	"fmt"
+	"html"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -41,6 +43,15 @@ type Workflow struct {
 	ErrMsg string
 }
 
+type workflowBadge struct {
+	URL             string
+	WorkflowURL     string
+	Markdown        string
+	MarkdownAltText string
+	HTML            string
+	HTMLAltText     string
+}
+
 // MustEnableActions check if actions are enabled in settings
 func MustEnableActions(ctx *context.Context) {
 	if !setting.Actions.Enabled {
@@ -71,6 +82,7 @@ func List(ctx *context.Context) {
 	listInner := ctx.FormBool("list_inner")
 
 	var workflows []Workflow
+	workflowDisplayName := curWorkflow
 	if empty, err := ctx.Repo.GitRepo.IsEmpty(); err != nil {
 		ctx.ServerError("IsEmpty", err)
 		return
@@ -117,6 +129,9 @@ func List(ctx *context.Context) {
 				workflow.ErrMsg = ctx.Locale.TrString("actions.runs.invalid_workflow_helper", err.Error())
 				workflows = append(workflows, workflow)
 				continue
+			}
+			if entry.Name() == curWorkflow {
+				workflowDisplayName = wf.Name
 			}
 			// The workflow must contain at least one job without "needs". Otherwise, a deadlock will occur and no jobs will be able to run.
 			hasJobWithoutNeeds := false
@@ -174,6 +189,18 @@ func List(ctx *context.Context) {
 	}
 	ctx.Data["workflows"] = workflows
 	ctx.Data["RepoLink"] = ctx.Repo.Repository.Link()
+	prepareWorkflowBadgeTemplate(ctx, curWorkflow, workflowDisplayName)
+
+	runBranches, err := git_model.FindBranchNames(ctx, git_model.FindBranchOptions{
+		ListOptions:     db.ListOptionsAll,
+		RepoID:          ctx.Repo.Repository.ID,
+		IsDeletedBranch: optional.Some(false),
+	})
+	if err != nil {
+		ctx.ServerError("FindBranchNames", err)
+		return
+	}
+	ctx.Data["RunBranches"] = runBranches
 
 	page := ctx.FormInt("page")
 	if page <= 0 {
@@ -259,6 +286,32 @@ func List(ctx *context.Context) {
 	} else {
 		ctx.HTML(http.StatusOK, tplListActions)
 	}
+}
+
+func prepareWorkflowBadgeTemplate(ctx *context.Context, workflowID, displayName string) {
+	if workflowID == "" {
+		return
+	}
+	if displayName == "" {
+		displayName = workflowID
+	}
+
+	repoURL := ctx.Repo.Repository.HTMLURL()
+	badgeURL := fmt.Sprintf("%s/actions/workflows/%s/badge.svg?branch=%s", repoURL, util.PathEscapeSegments(workflowID), url.QueryEscape(ctx.Repo.Repository.DefaultBranch))
+	workflowURL := fmt.Sprintf("%s/actions?workflow=%s", repoURL, url.QueryEscape(workflowID))
+
+	ctx.Data["WorkflowBadge"] = workflowBadge{
+		URL:             badgeURL,
+		WorkflowURL:     workflowURL,
+		Markdown:        fmt.Sprintf("[![%s](%s)](%s)", escapeMarkdownImageAltText(displayName), badgeURL, workflowURL),
+		MarkdownAltText: escapeMarkdownImageAltText(displayName),
+		HTML:            fmt.Sprintf(`<a href="%s"><img src="%s" alt="%s"></a>`, html.EscapeString(workflowURL), html.EscapeString(badgeURL), html.EscapeString(displayName)),
+		HTMLAltText:     displayName,
+	}
+}
+
+func escapeMarkdownImageAltText(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `[`, `\[`, `]`, `\]`).Replace(s)
 }
 
 // loadIsRefDeleted loads the IsRefDeleted field for each run in the list.

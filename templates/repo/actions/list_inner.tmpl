@@ -72,13 +72,21 @@
 				</div>
 			</div>
 
-			{{if .AllowDisableOrEnableWorkflow}}
+			{{if or .WorkflowBadge .AllowDisableOrEnableWorkflow}}
 				<div class="dialog-dropdown">
 					<button class="opener border" command="toggle-popover" commandfor="workflow-options-dropdown" data-tooltip-content="{{ctx.Locale.Tr "profile.actions.tooltip"}}">
 						{{svg "octicon-kebab-horizontal"}}
 					</button>
 					<dialog popover id="workflow-options-dropdown" class="inline-flip">
 						<ul>
+							{{if .WorkflowBadge}}
+							<li>
+								<button type="button" class="show-modal" data-modal="#workflow-status-badge-modal">
+									{{ctx.Locale.Tr "actions.workflow.create_status_badge"}}
+								</button>
+							</li>
+							{{end}}
+							{{if .AllowDisableOrEnableWorkflow}}
 							<li>
 								<a class="link-action" data-url="{{$.Link}}/{{if .CurWorkflowDisabled}}enable{{else}}disable{{end}}?workflow={{$.CurWorkflow}}&actor={{.CurActor}}&status={{$.CurStatus}}" href="#noscroll">
 									{{if .CurWorkflowDisabled}}
@@ -88,6 +96,7 @@
 									{{end}}
 								</a>
 							</li>
+							{{end}}
 						</ul>
 					</dialog>
 				</div>
