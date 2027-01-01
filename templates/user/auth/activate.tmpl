@@ -14,7 +14,7 @@
 						{{else if .ResendLimited}}
 							<p class="center">{{ctx.Locale.Tr "auth.resent_limit_prompt"}}</p>
 						{{else}}
-							{{template "user/auth/activate_email" (dict "Email" .SignedUser.Email "ActiveCodeLives" .ActiveCodeLives "Name" .SignedUser.Name)}}
+							{{template "user/auth/gitlgbt_activate_email" (dict "Email" .SignedUser.Email "ActiveCodeLives" .ActiveCodeLives "Name" .SignedUser.Name)}}
 						{{end}}
 					{{else}}
 						{{if .NeedsPassword}}
@@ -29,7 +29,7 @@
 								<input id="code" name="code" type="hidden" value="{{.Code}}">
 							</form>
 						{{else if .IsSendRegisterMail}}
-							{{template "user/auth/activate_email" (dict "Email" .Email "ActiveCodeLives" .ActiveCodeLives "Name" .UserName)}}
+							{{template "user/auth/gitlgbt_activate_email" (dict "Email" .Email "ActiveCodeLives" .ActiveCodeLives "Name" .UserName)}}
 						{{else if .IsCodeInvalid}}
 							<p>{{ctx.Locale.Tr "auth.invalid_code"}}</p>
 						{{else if .IsPasswordInvalid}}

@@ -10,7 +10,7 @@ import {initUnicodeEscapeButton} from './repo-unicode-escape.js';
 import {svg} from '../svg.ts';
 import {htmlEscape} from 'escape-goat';
 import {initRepoBranchTagSelector} from './repo-branch-tag-selector.js';
-import {initRepoSwitcher} from './repo-switcher.ts';
+import {initRepoSwitcher} from '../gitlgbt/repo-switcher.ts';
 import {
   initRepoCloneLink, initRepoCommonBranchOrTagDropdown, initRepoCommonFilterSearchDropdown,
 } from './repo-common.js';
