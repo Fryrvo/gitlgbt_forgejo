@@ -16,7 +16,7 @@ on:
 jobs:
   # skip when it just other edit
   changes:
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     container:
       image: 'data.forgejo.org/oci/node:24-trixie'
     outputs:
@@ -32,7 +32,7 @@ jobs:
             echo "skip=true" >> "$FORGEJO_OUTPUT"
           fi
   backend-checks:
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     needs: changes
     if: always() && needs.changes.outputs.skip != 'true'
     container:
@@ -44,7 +44,7 @@ jobs:
       # DO NOT add checks here, but rather in the makefile
       - run: su forgejo -c './tools/cimake.sh pr-go'
   frontend-checks:
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     needs: changes
     if: always() && needs.changes.outputs.skip != 'true'
     container:
@@ -79,7 +79,7 @@ jobs:
           path: ${{forgejo.workspace}}/public/assets
           key: frontend-build-${{ forgejo.sha }}
   test-unit:
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     needs: [backend-checks, frontend-checks]
     container:
       image: 'data.forgejo.org/oci/ci:4'
@@ -114,7 +114,7 @@ jobs:
           TEST_MINIO_ENDPOINT: minio:9000
 
   test-e2e:
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     needs: [backend-checks, frontend-checks]
     container:
       image: 'data.forgejo.org/oci/ci:4'
@@ -171,9 +171,9 @@ jobs:
           retention-days: 3
 
   test-mysql:
-    # takes too long 
+    # takes too long
     if: forgejo.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     needs: [backend-checks, frontend-checks]
     container:
       image: 'data.forgejo.org/oci/node:24-trixie'
@@ -206,7 +206,7 @@ jobs:
   test-sqlite:
     # takes too long
     if: forgejo.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     needs: [backend-checks, frontend-checks]
     container:
       image: 'data.forgejo.org/oci/ci:4'
