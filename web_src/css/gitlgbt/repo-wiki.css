@@ -1,0 +1,235 @@
+.repository.wiki .clone-panel > .js-btn-clone-panel {
+  height: 30px;
+  padding: 6px 10px;
+  border-radius: var(--border-radius) !important;
+}
+
+.repository.wiki.view {
+  & .dividing.header > .grid {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  & .dividing.header .column {
+    width: auto !important;
+    padding: 0;
+  }
+
+  & .dividing.header .ui.right {
+    display: flex;
+    gap: 8px;
+  }
+
+  & .dividing.header .ui.right > .button {
+    min-height: 30px;
+    margin: 0;
+    padding: 7px 12px;
+  }
+
+  & .filter.dropdown > .button > .text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .filter.dropdown > .menu {
+    width: max-content;
+  }
+
+  & .filter.dropdown > .menu .item {
+    white-space: normal;
+  }
+
+  & .repo-button-row > .clone-panel,
+  & .repo-button-row > .jump {
+    margin: 0 !important;
+  }
+
+  & .jump .input,
+  & .jump input {
+    width: 100%;
+  }
+
+  & .jump > .menu {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .repository.wiki.view {
+    & .file-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    & .dividing.header {
+      order: -1;
+      margin: 0;
+      padding-bottom: 12px;
+    }
+
+    & .dividing.header > .grid {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    & .wiki-content-parts > :first-child {
+      margin-top: 0;
+    }
+
+    & .repo-button-row {
+      position: relative;
+      flex-wrap: nowrap;
+    }
+
+    & .filter.dropdown > .button {
+      max-width: 38vw;
+    }
+
+    & .filter.dropdown > .menu {
+      min-width: 0;
+      max-width: calc(100vw - 2 * var(--page-margin-x));
+    }
+
+    & .clone-panel {
+      order: 1;
+    }
+
+    & .js-btn-clone-panel > span {
+      display: flex;
+      font-size: 0;
+    }
+
+    & .repo-button-row > .jump {
+      position: static;
+      flex: 1;
+    }
+
+    & .jump .input {
+      position: relative;
+    }
+
+    & .jump > .menu {
+      inset-inline: 0 !important;
+    }
+  }
+
+  .repository.wiki.revisions .container > .grid:first-child {
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin: 0 0 1rem;
+
+    & > .column {
+      width: auto !important;
+      min-width: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-wrap: anywhere;
+    }
+
+    & > .column:first-child {
+      flex: 1;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .repository.wiki.view {
+    --wiki-sidebar-width: 220px;
+
+    & .file-content {
+      display: grid;
+      grid-template:
+        "header header" auto
+        "warning warning" auto
+        "text tools" auto
+        "text toc" auto
+        "text sidebar" auto
+        "text ." 1fr
+        "footer footer" auto / minmax(0, 1fr) var(--wiki-sidebar-width);
+      column-gap: 1rem;
+    }
+
+    & .wiki-content-parts {
+      display: contents;
+    }
+
+    & .wiki-content-parts > .markup {
+      width: auto;
+      max-width: none;
+    }
+
+    & .dividing.header {
+      grid-area: header;
+      margin: 0 0 1rem;
+      padding-bottom: 1rem;
+      font-size: 24px;
+    }
+
+    & .file-content > .message {
+      grid-area: warning;
+      margin: 0 0 1rem;
+    }
+
+    & .wiki-content-parts > .wiki-content-main {
+      grid-area: text;
+      align-self: start;
+      margin-top: 0;
+    }
+
+    & .repo-button-row {
+      grid-area: tools;
+      gap: 8px;
+      margin: 0;
+    }
+
+    & .wiki-content-sidebar {
+      grid-area: sidebar;
+    }
+
+    & .wiki-content-toc {
+      grid-area: toc;
+    }
+
+    & .wiki-content-footer {
+      grid-area: footer;
+    }
+
+    & .dividing.header > .grid {
+      gap: 1rem;
+    }
+
+    & .dividing.header .column:first-child,
+    & .repo-button-row > :first-child {
+      flex: 1;
+      min-width: 0;
+    }
+
+    & .filter.dropdown,
+    & .filter.dropdown > .button {
+      justify-content: space-between;
+      width: 100%;
+      margin: 0;
+    }
+
+    & .filter.dropdown > .menu {
+      inset-inline: auto 0;
+      min-width: 100%;
+      max-width: 400px;
+    }
+
+    & .repo-button-row > .jump {
+      flex-basis: 100%;
+    }
+
+    & .jump > .menu {
+      width: 400px;
+    }
+  }
+}
+
+@media (min-width: 992px) {
+  .repository.wiki.view {
+    --wiki-sidebar-width: 296px;
+  }
+}
