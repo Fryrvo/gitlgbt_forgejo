@@ -203,7 +203,7 @@ func TestRepoViewFileLines(t *testing.T) {
 			resp := MakeRequest(t, req, http.StatusOK)
 			htmlDoc := NewHTMLParser(t, resp.Body)
 
-			nodes := htmlDoc.Find("#repo-files-table tr")
+			nodes := htmlDoc.Find("#repo-files-table .repo-file-item")
 			t.Run("CITATION.cff", func(t *testing.T) {
 				c, ok := nodes.Find(`.name a[title="CITATION.cff"] svg`).Attr("class")
 				assert.True(t, ok, "could not find CITATION.cff line")

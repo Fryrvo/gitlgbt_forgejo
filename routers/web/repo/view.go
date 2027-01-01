@@ -66,8 +66,8 @@ import (
 
 const (
 	tplRepoEMPTY    base.TplName = "repo/empty"
-	tplRepoHome     base.TplName = "repo/home"
-	tplRepoViewList base.TplName = "repo/view_list"
+	tplRepoHome     base.TplName = "repo/gitlgbt_home"
+	tplRepoViewList base.TplName = "repo/gitlgbt_view_list"
 	tplWatchers     base.TplName = "repo/watchers"
 	tplForks        base.TplName = "repo/forks"
 	tplMigrating    base.TplName = "repo/migrate/migrating"
@@ -1064,6 +1064,10 @@ func renderHomeCode(ctx *context.Context) {
 	}
 
 	renderLanguageStats(ctx)
+	if ctx.Written() {
+		return
+	}
+	prepareGitlgbtHome(ctx, entry)
 	if ctx.Written() {
 		return
 	}

@@ -5,11 +5,15 @@
 import {initAnnouncement} from './announcement.js';
 import {initAnnouncementEditors} from './announcement-editor.js';
 import {initBioEditors} from './bio-editor.js';
+import {initRepoClonePanel} from './repo-clone.js';
+import {initRepoFileSearch} from './repo-file-search.js';
 
 function init() {
   initAnnouncement();
   initAnnouncementEditors();
   initBioEditors();
+  initRepoClonePanel();
+  initRepoFileSearch();
 }
 
 if (document.readyState === 'loading') {

@@ -1,0 +1,112 @@
+.repo-grid-filelist-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-rows: auto 1fr;
+  gap: var(--page-spacing);
+}
+
+.repo-home-filelist {
+  grid-row: 1 / 3;
+  min-width: 0;
+}
+
+.repo-home-sidebar-top,
+.repo-home-sidebar-bottom {
+  grid-column: 2;
+
+  & a:hover {
+    text-decoration-line: none;
+  }
+}
+
+.repo-home-sidebar-top {
+  & form .ui.input > input,
+  & form .ui.input > .button {
+    height: 32px;
+  }
+
+  & form .ui.input > .ui.input > input {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-inline-end-color: transparent;
+  }
+
+  & .repo-topic {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.repo-home-sidebar-header {
+  font-weight: var(--font-weight-semibold);
+  font-size: 16px;
+  margin-top: 0.5em;
+
+  .repo-home-about:first-child > & {
+    margin-top: 0;
+  }
+}
+
+.flex-relaxed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+
+  & > .divider {
+    margin: 0;
+  }
+
+  & .flex-text-block {
+    gap: 8px;
+  }
+}
+
+.repo-home-stats b {
+  margin-inline-end: -4px;
+}
+
+.language-stats {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 5px 0;
+}
+
+.language-stats-details {
+  display: flex;
+  flex-wrap: wrap;
+
+  & .item {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    padding-inline-end: 1em; /* make the UI look better for narrow (mobile) view */
+  }
+}
+
+.repository .repository-summary {
+  margin-top: 0 !important;
+}
+
+@media (min-width: 768px) {
+  .repo-grid-filelist-sidebar .code-search,
+  .repository .repository-summary [data-test-name="repo-size"],
+  .repository .repository-summary #language-stats {
+    display: none;
+  }
+
+  .repository .repository-summary .repository-menu {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .repo-home-sidebar-top #manage_topic {
+    flex-basis: 100%;
+    margin-top: 4px;
+  }
+}

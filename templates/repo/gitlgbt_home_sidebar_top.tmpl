@@ -1,0 +1,79 @@
+<div class="repo-home-sidebar-top flex-relaxed-list">
+	{{$isCommit := StringUtils.HasPrefix .BranchNameSubURL "commit"}}
+	{{if and (not $isCommit) (or .CodeIndexerDisabled (and (not .TagName) (eq .Repository.DefaultBranch .BranchName)))}}
+		<form class="ignore-dirty tw-flex not-mobile" action="{{.RepoLink}}/search/{{if .CodeIndexerDisabled}}{{.BranchNameSubURL}}{{end}}" method="get" data-test-tag="codesearch">
+			<input type="hidden" name="path" value="{{.TreePath | PathEscapeSegments}}">
+			<div class="ui small action input tw-flex-1">
+				<div class="ui input tw-flex tw-flex-1 global-shortcut-wrapper">
+					{{template "shared/search/input" dict "Value" .Keyword "Disabled" .CodeIndexerUnavailable "Placeholder" (ctx.Locale.Tr "search.code_kind")}}
+				</div>
+				{{template "shared/search/button" dict "Disabled" .CodeIndexerUnavailable}}
+			</div>
+		</form>
+	{{end}}
+
+	<div class="repo-home-about flex-relaxed-list">
+		<div class="repo-home-sidebar-header">{{ctx.Locale.Tr "repo.repo_desc"}}</div>
+
+		<div id="repo-desc" class="tw-break-anywhere">
+			{{$description := .Repository.DescriptionHTML $.Context}}
+			{{if $description}}<span class="description">{{$description | RenderCodeBlock}}</span>{{else}}<span class="no-description text-italic">{{ctx.Locale.Tr "repo.no_desc"}}</span>{{end}}
+		</div>
+
+		{{if .Repository.Website}}
+			<a class="flex-text-block tw-break-anywhere" href="{{.Repository.Website}}">
+				{{svg "octicon-link" 16 "tw-text-text"}} <span class="tw-text-primary">{{.Repository.Website}}</span>
+			</a>
+		{{end}}
+
+		{{if or .Topics (and .Permission.IsAdmin (not .Repository.IsArchived))}}
+			<div id="repo-topics" class="repo-topics">
+				{{range .Topics}}<a class="repo-topic ui large label" title="{{.}}" href="{{AppSubUrl}}/explore/repos?q={{.}}&topic=1">{{.}}</a>{{end}}
+				{{if and .Permission.IsAdmin (not .Repository.IsArchived)}}
+					<button id="manage_topic" class="btn interact-fg tw-text-12">{{ctx.Locale.Tr "repo.topic.manage_topics"}}</button>
+				{{end}}
+			</div>
+		{{end}}
+		{{if and .Permission.IsAdmin (not .Repository.IsArchived)}}
+			<div class="ui form tw-hidden tw-my-2" id="topic_edit">
+				<input type="text" id="topic-input" name="topics" value="{{StringUtils.Join .Topics ","}}">
+				<div class="flex-text-block tw-my-2">
+					<button class="ui primary button" id="save_topic" data-link="{{.RepoLink}}/topics">{{ctx.Locale.Tr "save"}}</button>
+					<button class="ui basic button" id="cancel_topic_edit">{{ctx.Locale.Tr "cancel"}}</button>
+				</div>
+			</div>
+		{{end}}
+	</div>
+
+	<div class="repo-home-stats flex-relaxed-list">
+		{{if .ReadmeExist}}
+			<a class="flex-text-block muted" href="{{.TreeLink}}/{{PathEscapeSegments .FileName}}">
+				{{svg "octicon-book"}} {{ctx.Locale.Tr "repo.readme"}}
+			</a>
+		{{end}}
+
+		{{if .CitationFile}}
+			<a class="flex-text-block muted citation-link" href="{{.RepoLink}}/src/branch/{{.BranchName}}/{{.CitationFile}}">
+				{{svg "octicon-cross-reference"}} {{ctx.Locale.Tr "repo.cite_this_repo"}}
+			</a>
+		{{end}}
+		<span class="flex-text-block muted" {{if not (eq .Repository.Size 0)}}data-tooltip-content="{{.Repository.SizeDetailsString ctx.Locale}}"{{end}} data-test-name="repo-size">
+			{{$fileSizeFields := ctx.Locale.TrSize .Repository.Size}}
+			{{svg "octicon-database"}} <b>{{$fileSizeFields.PrettyNumber}}</b> {{$fileSizeFields.TranslatedUnit}}
+		</span>
+
+		{{if not .DisableStars}}
+			<a class="flex-text-block muted" href="{{.RepoLink}}/stars">
+				{{svg "octicon-star"}} <b>{{CountFmt .Repository.NumStars}}</b> {{ctx.Locale.Tr "repo.stars"}}
+			</a>
+		{{end}}
+		<a class="flex-text-block muted" href="{{.RepoLink}}/watchers">
+			{{svg "octicon-eye"}} <b>{{CountFmt (.Repository.NumWatches ctx)}}</b> {{ctx.Locale.Tr "repo.watchers"}}
+		</a>
+		{{if not .DisableForks}}
+			<a class="flex-text-block muted" href="{{.RepoLink}}/forks">
+				{{svg "octicon-repo-forked"}} <b>{{CountFmt .Repository.NumForks}}</b> {{ctx.Locale.Tr "repo.forks"}}
+			</a>
+		{{end}}
+	</div>
+</div>

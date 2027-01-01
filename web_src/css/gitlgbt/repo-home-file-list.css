@@ -1,0 +1,78 @@
+#repo-files-table {
+  display: grid;
+  grid-template-columns: 2fr 3fr auto;
+  border: 1px solid var(--color-secondary);
+  background: var(--color-box-body);
+  border-radius: var(--border-radius);
+  margin: 10px 0; /* match the "clone-panel-popup" margin to avoid "visual double-border" */
+  overflow: hidden;
+
+  & .svg {
+    color: var(--color-secondary-dark-7);
+  }
+
+  & .svg.octicon-file-directory-fill,
+  & .svg.octicon-file-submodule {
+    color: var(--color-primary);
+  }
+
+  & .repo-file-item {
+    display: contents;
+  }
+
+  & .repo-file-item:hover > .repo-file-cell,
+  & .parent-link:hover {
+    background: var(--color-hover);
+    text-decoration: none;
+  }
+
+  & .repo-file-line,
+  & .repo-file-cell {
+    border-top: 1px solid var(--color-secondary);
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+
+  & .repo-file-line {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  & .repo-file-last-commit {
+    min-width: 0;
+    border-top: none;
+    background: var(--color-box-header);
+  }
+
+  & .repo-file-cell.name,
+  & .repo-file-cell.message {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .repo-file-cell.message,
+  & .repo-file-cell.age {
+    color: var(--color-text-light-1);
+  }
+
+  & .repo-file-cell.age {
+    text-align: end;
+  }
+}
+
+.code-search + #repo-files-table {
+  margin-top: 0;
+}
+
+.latest-commit .message-wrapper {
+  max-width: calc(100% - 2.5rem);
+}
+
+@media (min-width: 768px) {
+  .repo-grid-filelist-sidebar .code-search + #repo-files-table {
+    margin-top: 10px;
+    border-radius: var(--border-radius);
+  }
+}
