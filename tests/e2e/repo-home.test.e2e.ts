@@ -16,7 +16,7 @@ test.use({user: 'user2'});
 
 test('Language stats bar', async ({browser}) => {
   // This test doesn't need JS and runs a little faster without it
-  const context = await browser.newContext({javaScriptEnabled: false});
+  const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 800}});
   const page = await context.newPage();
 
   const response = await page.goto('/user2/language-stats-test');

@@ -76,3 +76,9 @@
     border-radius: var(--border-radius);
   }
 }
+
+@media (max-width: 767.98px) {
+  #repo-files-table {
+    grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+  }
+}
