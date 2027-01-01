@@ -13,7 +13,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: gitlgbt-ci
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
         run: git tag "v18.0.0-dev-$(git rev-parse --short=10 HEAD)"
 
       - name: Install docker CLI
-        run: apt-get update && apt-get install -y --no-install-recommends docker.io
+        run: apt-get update && apt-get install -y --no-install-recommends docker-cli docker-buildx
 
       - name: Log in to ghcr.io
         run: echo "${{ secrets.DOCKER_TOKEN }}" | docker login ghcr.io -u "${{ secrets.DOCKER_USER }}" --password-stdin
