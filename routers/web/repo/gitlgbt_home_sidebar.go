@@ -13,6 +13,9 @@ import (
 )
 
 func prepareGitlgbtHome(ctx *context.Context, entry *git.TreeEntry) {
+	if !entry.IsDir() && !entry.IsSubmodule() {
+		prepareFileCodeOwners(ctx)
+	}
 	prepareHomeSidebarLatestRelease(ctx)
 }
 

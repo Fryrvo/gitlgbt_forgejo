@@ -30,7 +30,19 @@
 			{{template "repo/code/fork_sync_message" .}}
 		{{end}}
 
+		{{if .IsMarkup}}
+			{{template "repo/gitlgbt_toc_popup" .}}
+		{{end}}
+
 		{{if .IsViewFile}}
+			{{if .FileCodeOwners}}
+				<div class="file-codeowners ui segment flex-text-block tw-flex-wrap">
+					{{svg "octicon-shield-check" 16}} <span>{{ctx.Locale.Tr "repo.codeowners"}}</span>
+					{{range $one := .FileCodeOwners}}
+						<a href="{{$one.CodeOwnerLink}}">{{$one.CodeOwnerName}}</a>
+					{{end}}
+				</div>
+			{{end}}
 			{{template "repo/view_file" .}}
 		{{else if .IsBlame}}
 			{{template "repo/blame" .}}

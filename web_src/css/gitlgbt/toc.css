@@ -1,0 +1,27 @@
+.toc-popup > .btn-octicon {
+  background: none;
+  border: none;
+}
+
+.toc-filter {
+  margin: 4px 8px 8px;
+}
+
+.toc-menu {
+  min-width: 256px;
+  max-height: min(60vh, 480px);
+  overflow-block: auto;
+
+  & .item {
+    display: block;
+    padding: 6px 14px 6px calc(14px + (var(--depth, 1) - 1) * 16px);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  & .item:hover,
+  & .item.active {
+    background: var(--color-hover);
+    text-decoration: none;
+  }
+}
